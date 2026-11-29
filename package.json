@@ -1,0 +1,1 @@
+{"name":"turno-nocturno","version":"0.2.0","private":true,"scripts":{"test":"node --test tests/simulation.test.cjs"},"devDependencies":{"three":"0.180.0"}}
