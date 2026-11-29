@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="es-AR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151c1a">
+<meta name="description" content="El portfolio jugable de Alejandro Jaufmann. Explorá un laboratorio 3D de soporte IT, redes y automatización.">
+<meta property="og:title" content="Turno nocturno · Alejandro Jaufmann"><meta property="og:description" content="Entrá al laboratorio. Investigá un incidente. Descubrí cómo pienso."><meta property="og:type" content="website">
+<title>Turno nocturno · Alejandro Jaufmann</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23151c1a'/%3E%3Ctext x='8' y='29' font-size='28' fill='%23ffa063'%3EO%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css"><script src="./simulation.js" defer></script><script src="./app.js" defer></script>
+</head><body>
+<a class="skip" href="#dock">Ir a las herramientas</a>
+<header><a class="brand" href="./">OCTOSEC <span>/ LAB</span></a><span class="header-name">ALEJANDRO JAUFMANN</span><a href="https://github.com/GardenTauren/gardentauren.github.io">Código</a></header>
+<main>
+<section class="laboratory" aria-labelledby="title">
+<div class="intro"><p class="eyebrow">BARILOCHE, ARGENTINA</p><h1 id="title">Turno<br><em>nocturno.</em></h1><p class="subtitle">Soporte IT. Sistemas.<br>Una cabeza que diseña juegos.</p><p class="invitation">Hay una conexión que recuperar.<br>El puesto es tuyo.</p><button class="accent" data-open="ticket">Tomar el turno</button></div>
+<div id="scene" aria-label="Laboratorio 3D interactivo"><p id="scene-message">Preparando el laboratorio…</p></div>
+<div class="scene-controls"><span id="hover-label">Arrastrá para girar · Tocá un objeto</span><button id="camera-reset" aria-label="Restablecer vista 3D">Restablecer vista</button></div>
+<div class="status-strip"><div><span class="status-dot"></span><span id="shift-status">INCIDENTE ABIERTO</span></div><span>VPN conectada / carpeta inaccesible</span><button id="reset">Nuevo turno</button></div>
+</section>
+<nav id="dock" aria-label="Herramientas del laboratorio">
+<button data-open="ticket"><span>▤</span>Ticket</button><button data-open="terminal"><span>&gt;_</span>Terminal</button><button data-open="network"><span>⌘</span>Red</button><button data-open="journal"><span>≡</span>Bitácora</button><button data-open="automation"><span>{ }</span>Automatización</button><button data-open="design"><span>◇</span>Game design</button><button data-open="profile"><span>@</span>Sobre mí</button>
+</nav>
+<p class="lab-caption">Un laboratorio simulado. Herramientas que responden a tus decisiones.</p>
+<noscript><p>Activá JavaScript para explorar el laboratorio. Alejandro Jaufmann · Soporte IT, sistemas y diseño de juegos · octosecurity@proton.me.</p></noscript>
+</main>
+<footer><span>Infraestructura · Seguridad · Desarrollo</span><a href="mailto:octosecurity@proton.me">Hablemos</a></footer>
+<div id="windows"></div><div id="toast" role="status" aria-live="polite"></div>
+<dialog id="confirm-reset"><h2>Empezar otro turno</h2><p>Se reinician el incidente y su bitácora.</p><form method="dialog"><button value="cancel">Seguir investigando</button><button value="reset" class="accent">Reiniciar</button></form></dialog>
+<script type="module">
+import('./scene.js').catch(() => {
+  document.getElementById('scene-message').textContent = 'La vista 3D no está disponible en este navegador. Podés usar todas las herramientas desde el menú.';
+});
+</script>
+</body></html>
