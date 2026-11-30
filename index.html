@@ -6,7 +6,7 @@
 <meta property="og:title" content="Turno nocturno · Alejandro Jaufmann"><meta property="og:description" content="Entrá al laboratorio. Investigá un incidente. Descubrí cómo pienso."><meta property="og:type" content="website">
 <title>Turno nocturno · Alejandro Jaufmann</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%23151c1a'/%3E%3Ctext x='8' y='29' font-size='28' fill='%23ffa063'%3EO%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="./style.css"><script src="./simulation.js" defer></script><script src="./app.js" defer></script>
+<link rel="stylesheet" href="./public/style.css?v=20261130-interview"><script src="./public/simulation.js?v=20261130-interview" defer></script><script src="./public/app.js?v=20261130-interview" defer></script>
 </head><body>
 <a class="skip" href="#dock">Ir a las herramientas</a>
 <header><a class="brand" href="./">OCTOSEC <span>/ LAB</span></a><span class="header-name">ALEJANDRO JAUFMANN</span><a href="https://github.com/GardenTauren/gardentauren.github.io">Código</a></header>
@@ -27,7 +27,7 @@
 <div id="windows"></div><div id="toast" role="status" aria-live="polite"></div>
 <dialog id="confirm-reset"><h2>Empezar otro turno</h2><p>Se reinician el incidente y su bitácora.</p><form method="dialog"><button value="cancel">Seguir investigando</button><button value="reset" class="accent">Reiniciar</button></form></dialog>
 <script type="module">
-import('./scene.js').catch(() => {
+import('./public/scene.js?v=20261130-interview').catch(() => {
   document.getElementById('scene-message').textContent = 'La vista 3D no está disponible en este navegador. Podés usar todas las herramientas desde el menú.';
 });
 </script>
