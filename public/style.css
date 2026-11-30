@@ -4,3 +4,16 @@
 @media(max-width:900px){.intro{top:35px}h1{font-size:4.7rem}.subtitle{font-size:1.05rem}#scene{left:20%}#dock{gap:7px}#dock button{min-width:86px;padding:10px 7px}.scene-controls{font-size:.75rem}}
 @media(max-width:650px){header{height:72px;padding:0 18px;flex-wrap:wrap;gap:5px}.brand{font-size:.9rem}.header-name{display:none}.laboratory{height:700px;min-height:0}.intro{top:24px;left:20px}.eyebrow{font-size:.65rem}h1{font-size:3.8rem;margin:18px 0}.subtitle{font-size:1rem}.invitation{display:none}.intro button{margin-top:5px}.intro .subtitle{margin:15px 0}#scene{inset:235px 0 105px}.scene-controls{bottom:88px;left:18px;right:18px;justify-content:space-between;font-size:.7rem;gap:5px}.scene-controls button{font-size:.7rem;min-height:34px}.status-strip{left:18px;right:18px;flex-wrap:wrap;gap:7px 12px;font-size:.8rem}.status-strip>span{order:3;width:100%}.status-strip>div{font-size:.7rem}#dock{justify-content:flex-start;overflow:auto;padding:22px 18px 12px;scroll-snap-type:x proximity}#dock button{flex-shrink:0;min-width:96px;scroll-snap-align:start}.lab-caption{text-align:left;margin:14px 18px 24px}footer{padding:20px 18px;flex-wrap:wrap}.window-body{padding:18px}.app-window{max-height:calc(100dvh - 18px);width:calc(100vw - 16px)}.window-bar{cursor:default}.map{padding:10px}.map-line{grid-template-columns:1fr 12px 1fr 12px 1fr}.node{font-size:.75rem}.node small{font-size:.65rem}.terminal-entry button{padding:10px}.chips button{font-size:.7rem}#scene-message{left:10%;top:25%;max-width:80%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.chat-log{max-height:235px;overflow:auto;overscroll-behavior:contain;padding:12px;background:#101c15;border:1px solid var(--line);border-radius:6px;margin:18px 0}
+.chat-turn{max-width:92%;border-left:2px solid var(--orange);padding:10px 14px;background:#ffffff04;margin:8px 0}
+.chat-turn strong{font:500 .8rem var(--mono);color:var(--orange)}
+.chat-turn p{margin:6px 0 0}
+.chat-turn.from-player{margin-left:auto;border-color:var(--green)}
+.chat-turn.from-player strong{color:var(--green)}
+.interview-choices{display:grid;gap:8px;margin:18px 0}
+.interview-choices button{text-align:left}
+.optional-help{margin:20px 0;border-top:1px solid var(--line);padding-top:15px}
+.optional-help summary{cursor:pointer;min-height:44px;display:list-item;line-height:1.6;color:var(--muted)}
+.optional-help pre{overflow-wrap:anywhere}
+@media(max-width:650px){.chat-log{max-height:200px}.chat-turn{max-width:100%}.interview-choices button{line-height:1.4}}

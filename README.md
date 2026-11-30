@@ -2,6 +2,13 @@
 
 Portfolio interactivo de OCTOSEC. Sala 3D con objetos seleccionables, cámara orbital, herramientas de diagnóstico y un incidente de VPN y DNS que comparte estado.
 
+## Criterio aprobado de atención
+El turno empieza hablando con la usuaria. La entrevista cubre tarea, síntoma y mensaje, momento del inicio, frecuencia, alcance y reproducción. Las seis preguntas se pueden realizar en cualquier orden. Luego se resume la situación y se confirma con Sofía antes de abrir terminal y configuración de red.
+
+Las preguntas responden al criterio confirmado por Alejandro en esta conversación. Las respuestas de Sofía son ficticias y pertenecen a este escenario.
+
+La terminal comienza vacía. La referencia de sintaxis y las pistas son opcionales. El inventario describe el entorno, sin marcar la causa. Después de la verificación técnica, el cierre requiere que Sofía vuelva a probar la operación original.
+
 ## Herramientas
 - Ticket con devolución adaptada a la evidencia y las intervenciones.
 - Terminal de comandos simulados y configuración DNS del cliente.

@@ -32,6 +32,7 @@ let elevation = .60;
 let zoom = 1;
 let verified = false;
 let dns = 'domestic';
+let interviewReady = false;
 const pickable = [];
 const warm = '#ffa063', cream = '#e7d9b8', green = '#91c18c';
 const materials = {};
@@ -167,7 +168,9 @@ function paintMonitors() {
     const ctx=canvas.getContext('2d');ctx.fillStyle='#10261c';ctx.fillRect(0,0,640,390);
     ctx.fillStyle='#ffa063';ctx.font='24px monospace';ctx.fillText(app==='terminal'?'OCTOSEC / TERMINAL':'MESA DE AYUDA',30,48);
     ctx.fillStyle='#a7d7b0';ctx.font='22px monospace';
-    const lines=app==='terminal'?['lab> ipconfig /all','VPN OCTOSEC-LAB','10.42.0.50','DNS: '+(dns==='internal'?'10.42.0.10':'192.168.1.1'),'_']:['TICKET RECIBIDO','VPN conectada.','Carpeta inaccesible.','',verified?'ACCESO VERIFICADO':'BUSCAR LA CAUSA'];
+    const lines = app === 'terminal'
+      ? ['PUESTO DE SOPORTE', interviewReady ? 'DIAGNOSTICO ABIERTO' : 'EN ESPERA', '', '', '_']
+      : ['CONSULTA RECIBIDA', 'Sofia solicita ayuda.', '', '', verified ? 'CASO CERRADO' : 'HABLAR CON SOFIA'];
     lines.forEach((line,index)=>ctx.fillText(line,30,108+index*49));
     if(app==='ticket'&&verified){ctx.fillStyle='#b9efbd';ctx.fillRect(30,340,580,6);}
     texture.needsUpdate=true;
@@ -278,7 +281,7 @@ renderer.domElement.addEventListener('pointerup',event=>{
 renderer.domElement.addEventListener('pointercancel',()=>{down=undefined;});
 document.getElementById('camera-reset').addEventListener('click',()=>{azimuth=.62;elevation=.6;zoom=1;positionCamera();});
 document.addEventListener('lab-state',event=>{
-  verified=event.detail.verified;dns=event.detail.dns;
+  verified=event.detail.verified;dns=event.detail.dns;interviewReady=event.detail.interviewReady;
   leds[2].material.color.set(verified?green:warm);
   paintMonitors();render();
 });
