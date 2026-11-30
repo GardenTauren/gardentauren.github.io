@@ -20,12 +20,12 @@ La terminal comienza vacía. La referencia de sintaxis y las pistas son opcional
 Escenario, usuarios, direcciones y resultados ficticios. Los comandos nunca operan sobre sistemas reales. El estado dura la sesión y se reinicia al recargar.
 
 ## Abrir y publicar
-La carpeta `public` es el sitio estático completo. No necesita build ni instalación de paquetes para publicarse. Three.js 0.180.0 y su licencia MIT están incluidos en `public/vendor`. Google Fonts es el único recurso externo opcional y tiene fuentes del sistema de respaldo.
+`index.html` es la entrada del sitio y `public/` contiene sus recursos. No necesita build ni instalación de paquetes para publicarse. Three.js 0.180.0 y su licencia MIT están incluidos en `public/vendor`. Google Fonts es el único recurso externo opcional y tiene fuentes del sistema de respaldo.
 
-GitHub Pages debe configurarse con **GitHub Actions** como origen. El workflow publica únicamente `public` desde `main`.
+GitHub Pages debe configurarse con **GitHub Actions** como origen. El workflow empaqueta `index.html` y `public/` desde `main`. La misma estructura también funciona si Pages está configurado para publicar `main / (root)`. `.nojekyll` evita que el README sustituya la entrada.
 
 ## Desarrollo
-`npm test` ejecuta pruebas del motor de simulación. Para servir el sitio se puede usar `python3 -m http.server --directory public 8000`.
+`npm test` ejecuta pruebas del motor de simulación. Para servir el sitio se puede usar `python3 -m http.server 8000`.
 
 La escena usa WebGL y tiene un renderizador SVG alternativo con la misma geometría, cámara y selección. El renderizador alternativo simplifica iluminación y texturas. Las herramientas también pueden abrirse desde el menú.
 
