@@ -1,0 +1,14 @@
+name = "turno-nocturno-dialogue"
+main = "src/index.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGIN = "https://gardentauren.github.io"
+# Set a vetted model ending in :free in the Cloudflare dashboard before enabling dialogue.
+OPENROUTER_MODEL = ""
+
+[[ratelimits]]
+name = "DIALOGUE_RATE"
+namespace_id = "1001"
+simple = { limit = 4, period = 60 }

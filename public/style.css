@@ -11,6 +11,7 @@
 .chat-turn p{margin:6px 0 0}
 .chat-turn.from-player{margin-left:auto;border-color:var(--green)}
 .chat-turn.from-player strong{color:var(--green)}
+.character-flavor{color:var(--muted);font-style:italic}
 .interview-choices{display:grid;gap:8px;margin:18px 0}
 .interview-choices button{text-align:left}
 .optional-help{margin:20px 0;border-top:1px solid var(--line);padding-top:15px}

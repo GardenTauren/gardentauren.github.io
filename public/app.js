@@ -5,6 +5,27 @@ let topLayer = 20;
 let toastTimeout;
 const terminalLines = [];
 const shareByName = "\\\\archivos.lab.example\\equipo";
+let dialogueGeneration = 0;
+
+async function enrichAnswer(questionId, reply, generation) {
+  const endpoint = window.LAB_SERVICES?.dialogueEndpoint;
+  if (typeof endpoint !== "string" || !/^https:\/\/[^/]+\.workers\.dev\/reply$/.test(endpoint)) return;
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ questionId }),
+      signal: AbortSignal.timeout(6000)
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (generation !== dialogueGeneration || !sim.conversation.includes(reply)) return;
+    if (typeof data.flavor === "string" && data.flavor.length <= 160) {
+      reply.flavor = data.flavor;
+      refresh("ticket");
+    }
+  } catch { /* Authored conversation remains fully playable offline. */ }
+}
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -119,6 +140,7 @@ const renderers = {
     sim.conversation.forEach(message => {
       const turn = el("div", undefined, "chat-turn" + (message.speaker === "Vos" ? " from-player" : ""));
       turn.append(el("strong", message.speaker), el("p", message.text));
+      if (message.flavor) turn.append(el("p", message.flavor, "character-flavor"));
       chat.append(turn);
     });
     body.append(chat);
@@ -127,6 +149,7 @@ const renderers = {
       INTERVIEW_QUESTIONS.filter(question => !sim.asked.has(question.id)).forEach(question => {
         const choice = btn(question.question, () => {
           sim.askQuestion(question.id);
+          enrichAnswer(question.id, sim.conversation.at(-1), dialogueGeneration);
           sync();
           const current = windows.get("ticket");
           const log = $(".chat-log", current);
@@ -381,6 +404,7 @@ $("#reset").addEventListener("click",()=>$("#confirm-reset").showModal());
 $("#confirm-reset").addEventListener("close",event => {
   if(event.target.returnValue!=="reset") return;
   sim.reset();
+  dialogueGeneration++;
   terminalLines.splice(0);
   for (const id of ["terminal", "network"]) {
     windows.get(id)?.remove();
