@@ -3,7 +3,7 @@ const sim = new LabSimulation();
 const windows = new Map();
 let topLayer = 20;
 let toastTimeout;
-const terminalLines = ["OCTOSEC / LAB TERMINAL", "Simulación local. Escribí help para explorar el puesto.", ""];
+const terminalLines = [];
 const shareByName = "\\\\archivos.lab.example\\equipo";
 
 function el(tag, text, className) {
@@ -28,6 +28,11 @@ function focusWindow(win) { win.style.zIndex = ++topLayer; }
 const titles = { ticket: "Mesa de ayuda", terminal: "Terminal de diagnóstico", network: "Red del laboratorio", journal: "Bitácora del turno", automation: "Taller de automatización", design: "Mesa de game design", profile: "Alejandro Jaufmann" };
 function openApp(id, trigger) {
   if (!titles[id]) return;
+  if (["terminal", "network"].includes(id) && !sim.interviewConfirmed) {
+    toast("Primero hablá con Sofía y confirmá qué pasó.");
+    openApp("ticket", trigger);
+    return;
+  }
   if (windows.has(id)) {
     const win = windows.get(id);
     focusWindow(win);
@@ -82,9 +87,11 @@ function refresh(id) {
   if (body) { body.replaceChildren(); renderers[id](body); }
 }
 function sync() {
-  document.body.classList.toggle("resolved", sim.verified);
-  $("#shift-status").textContent = sim.verified ? "ACCESO VERIFICADO" : "INCIDENTE ABIERTO";
-  document.dispatchEvent(new CustomEvent("lab-state", { detail: { verified: sim.verified, dns: sim.dns } }));
+  document.body.classList.toggle("resolved", sim.closed);
+  $("#shift-status").textContent = sim.closed
+    ? "CASO CERRADO"
+    : sim.verified ? "FALTA CONFIRMACIÓN" : sim.interviewConfirmed ? "INVESTIGANDO" : "CONSULTA RECIBIDA";
+  document.dispatchEvent(new CustomEvent("lab-state", { detail: { verified: sim.closed, dns: sim.dns, interviewReady: sim.interviewConfirmed } }));
   ["journal","network","ticket"].forEach(refresh);
 }
 function runCommand(raw) {
@@ -93,7 +100,7 @@ function runCommand(raw) {
     const wasVerified = sim.verified;
     const result = sim.command(raw);
     if (raw.trim()) terminalLines.push("lab> " + raw.trim(), result, "");
-    if (!wasVerified && sim.verified) toast("Carpeta recuperada. Tu devolución está en el ticket.");
+    if (!wasVerified && sim.verified) toast("Verificación técnica correcta. Pedile a Sofía que vuelva a probar desde el ticket.");
   }
   const output = $("#terminal-output");
   if (output) { output.textContent = terminalLines.join("\n"); output.scrollTop = output.scrollHeight; }
@@ -102,20 +109,79 @@ function runCommand(raw) {
 const go = id => () => openApp(id);
 const renderers = {
   ticket(body) {
-    body.append(el("p", "SOPORTE REMOTO · CASO SIMULADO", "meta"), el("h3", "«La VPN conecta. La carpeta no.»"),
-      el("p", "Sofía se conecta desde su casa, pero la ruta " + shareByName + " dejó de abrir. Necesita recuperar los documentos compartidos del equipo."),
-      el("p", "Investigá, intervení y verificá el acceso usando la misma ruta que utiliza Sofía.", "hint"));
+    body.append(
+      el("p", "SOPORTE REMOTO · CASO SIMULADO", "meta"),
+      el("h3", "«No puedo entrar a los archivos.»"),
+      el("p", "Sofía necesita ayuda. Conversá con ella para entender qué pasó y cómo pasó.")
+    );
+    const chat = el("div", undefined, "chat-log");
+    chat.setAttribute("aria-label", "Conversación con Sofía");
+    sim.conversation.forEach(message => {
+      const turn = el("div", undefined, "chat-turn" + (message.speaker === "Vos" ? " from-player" : ""));
+      turn.append(el("strong", message.speaker), el("p", message.text));
+      chat.append(turn);
+    });
+    body.append(chat);
+    if (!sim.interviewConfirmed) {
+      const choices = el("div", undefined, "interview-choices");
+      INTERVIEW_QUESTIONS.filter(question => !sim.asked.has(question.id)).forEach(question => {
+        const choice = btn(question.question, () => {
+          sim.askQuestion(question.id);
+          sync();
+          const current = windows.get("ticket");
+          const log = $(".chat-log", current);
+          log.scrollTop = log.scrollHeight;
+          $("[data-question], .confirm-interview", current)?.focus();
+        });
+        choice.dataset.question = question.id;
+        choices.append(choice);
+      });
+      body.append(choices);
+      if (sim.interviewComplete) {
+        body.append(btn("Resumir lo entendido y confirmarlo con Sofía", () => {
+          sim.confirmUnderstanding();
+          sync();
+          $(".investigate", windows.get("ticket"))?.focus();
+          toast("Situación confirmada. El puesto de diagnóstico está disponible.");
+        }, "accent confirm-interview"));
+      }
+      return;
+    }
     const row = el("div", undefined, "row");
-    row.append(btn("Ir a la terminal", go("terminal"), "accent"), btn("Ver la red", go("network")), btn("Consultar bitácora", go("journal")));
+    row.append(
+      btn("Ir a la terminal", go("terminal"), "accent investigate"),
+      btn("Inspeccionar el puesto", go("network")),
+      btn("Consultar bitácora", go("journal"))
+    );
     body.append(row);
-    if (sim.verified) {
-      body.append(el("h4", "Mi devolución técnica"), el("p", "Yo primero probaría la carpeta por IP y después consultaría el nombre. En este caso, el DNS doméstico no conoce el registro interno. Al asignar el DNS del laboratorio al cliente VPN, el nombre resuelve. Cierro la verificación abriendo de nuevo la ruta habitual de Sofía."), el("h4", "Sobre tu recorrido"));
+    if (sim.verified && !sim.closed) {
+      body.append(
+        el("p", "La comprobación técnica respondió correctamente. Falta confirmar que Sofía puede continuar trabajando.", "hint"),
+        btn("Pedirle a Sofía que vuelva a probar", () => {
+          sim.confirmWithUser();
+          sync();
+          $("h4", windows.get("ticket"))?.focus();
+          toast("Sofía pudo completar su tarea. El caso está cerrado.");
+        }, "accent")
+      );
+    }
+    if (sim.closed) {
+      const heading = el("h4", "Mi devolución técnica");
+      heading.tabIndex = -1;
+      body.append(heading, el("p", "Mi primer paso es hablar con la usuaria: saber qué intentaba hacer, qué pasó, desde cuándo, si se repite, a quién afecta y cómo reproducirlo. Con ese contexto empieza la investigación. En este escenario, la carpeta abre por IP, pero falla por nombre cuando el cliente consulta el DNS doméstico. Después del ajuste se verifica la ruta original y Sofía confirma que puede trabajar."), el("h4", "Sobre tu recorrido"));
       sim.debrief().split("\n\n").forEach(text => body.append(el("p", text)));
-      body.append(el("p", "Acceso recuperado. Podés repetir el turno y explorar otro orden de diagnóstico.", "good"));
     } else {
-      body.append(el("h4", "Una pista, si la necesitás"));
+      const help = el("details", undefined, "optional-help");
+      help.append(el("summary", "Ayuda opcional"));
       const hint = el("p", "");
-      body.append(btn("Pedir pista", () => { hint.textContent = "¿El recurso falla también cuando lo abrís por IP? Compará ese resultado con una consulta al nombre."; }), hint);
+      help.append(
+        el("p", "Podés pedir pistas graduales si te trabás. Su uso queda en la bitácora."),
+        btn("Pedir una pista", () => {
+          hint.textContent = sim.requestHint();
+          refresh("journal");
+        }), hint
+      );
+      body.append(help);
     }
   },
   terminal(body) {
@@ -130,11 +196,26 @@ const renderers = {
     form.append(input, send);
     form.addEventListener("submit", event => { event.preventDefault(); runCommand(input.value); input.value = ""; input.focus(); });
     body.append(form);
-    const chips = el("div", undefined, "chips");
-    ["help","ipconfig /all","route print","ping 10.42.0.20","nslookup archivos.lab.example","Test-NetConnection 10.42.0.20 -Port 445","open \\\\10.42.0.20\\equipo","open " + shareByName].forEach(command => {
-      chips.append(btn(command, () => { input.value = command; input.focus(); }));
-    });
-    body.append(chips);
+    const reference = el("details", undefined, "optional-help");
+    reference.append(
+      el("summary", "Referencia de herramientas"),
+      el("p", "Esta terminal simula un conjunto acotado de herramientas. La referencia muestra sintaxis general y queda registrada como ayuda opcional.")
+    );
+    reference.append(btn("Consultar referencia", () => {
+      sim.record("Ayuda opcional · Referencia de herramientas consultada.");
+      const manual = el("pre", [
+        "ipconfig /all — interfaces y DNS configurado",
+        "route print — tabla de rutas",
+        "ping <dirección> — respuesta ICMP",
+        "nslookup <nombre> — resolución de nombres",
+        "Test-NetConnection <dirección> -Port <puerto> — conexión TCP",
+        "open <ruta UNC> — abrir un recurso",
+        "clear — limpiar la terminal"
+      ].join("\n"));
+      reference.replaceChildren(el("summary", "Referencia de herramientas"), manual);
+      refresh("journal");
+    }));
+    body.append(reference);
   },
   network(body) {
     body.append(el("p", "TOPOLOGÍA DEL ESCENARIO", "meta"), el("h3", "Seguí la conexión"));
@@ -144,16 +225,20 @@ const renderers = {
       node.append(el("small", ["10.42.0.50","Ruta instalada","10.42.0.20"][index]));
       if (index) line.append(el("span", "", "wire")); line.append(node);
     });
-    map.append(line, el("p", sim.dns === "internal" ? "DNS INTERNO · 10.42.0.10 · nombre registrado" : "DNS DOMÉSTICO · 192.168.1.1 · nombre desconocido", "dns-status"));
-    body.append(map, el("p", "La conectividad IP, la resolución de nombres y el acceso al recurso se comprueban por separado desde la terminal."));
+    map.append(line, el("p", "DNS configurado en el cliente · " + (sim.dns === "internal" ? "10.42.0.10" : "192.168.1.1"), "dns-status"));
+    body.append(map);
+    const inventory = el("details", undefined, "optional-help");
+    inventory.append(el("summary", "Inventario y notas del puesto"));
+    inventory.append(el("p", "Servidor de archivos: archivos.lab.example · 10.42.0.20 · recurso Equipo · servicio SMB/TCP 445. Directorio DNS interno: 10.42.0.10. El acceso directo de Sofía fue registrado en la entrevista."));
+    body.append(inventory);
     const label = el("label", "DNS del cliente VPN", "field"), select = el("select"); select.id = "dns";
-    [["domestic","192.168.1.1 · doméstico"],["internal","10.42.0.10 · interno del laboratorio"]].forEach(([value,text]) => {
+    [["domestic","192.168.1.1"],["internal","10.42.0.10"]].forEach(([value,text]) => {
       const option = el("option", text); option.value = value; option.selected = sim.dns === value; select.append(option);
     });
     label.append(select); body.append(label);
     body.append(el("p", "El ajuste representa la configuración del cliente. En un entorno real depende de la solución VPN y de las políticas de DNS.", "meta"));
     const row = el("div", undefined, "row");
-    row.append(btn("Aplicar DNS", () => { sim.setDns(select.value); sync(); toast("DNS aplicado. Verificá el recurso desde la terminal."); }, "accent"),
+    row.append(btn("Aplicar DNS", () => { sim.setDns(select.value); sync(); toast("Cambio de configuración registrado."); }, "accent"),
       btn("Verificar en terminal", go("terminal")), btn("Reiniciar servidor", () => {
         sim.restartServer(); sync(); toast("Reinicio registrado. Revisá su consecuencia en la bitácora.");
       }));
@@ -295,7 +380,12 @@ document.querySelectorAll("[data-open]").forEach(trigger => trigger.addEventList
 $("#reset").addEventListener("click",()=>$("#confirm-reset").showModal());
 $("#confirm-reset").addEventListener("close",event => {
   if(event.target.returnValue!=="reset") return;
-  sim.reset();terminalLines.splice(0,terminalLines.length,"OCTOSEC / LAB · Nuevo turno.","Escribí help para ver los comandos.");
+  sim.reset();
+  terminalLines.splice(0);
+  for (const id of ["terminal", "network"]) {
+    windows.get(id)?.remove();
+    windows.delete(id);
+  }
   const output=$("#terminal-output");if(output) output.textContent=terminalLines.join("\n");
   sync();toast("Nuevo turno. El incidente vuelve a su estado inicial.");
 });
