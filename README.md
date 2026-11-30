@@ -19,6 +19,20 @@ La terminal comienza vacía. La referencia de sintaxis y las pistas son opcional
 
 Escenario, usuarios, direcciones y resultados ficticios. Los comandos nunca operan sobre sistemas reales. El estado dura la sesión y se reinicia al recargar.
 
+## Diálogo opcional y medición
+La entrevista escrita es la fuente del caso. El servicio de Cloudflare sólo agrega una breve reacción de Sofía a cada respuesta factual, sin controlar diagnóstico ni progresión. Está desactivado hasta configurar `public/services.js` con la URL pública del Worker. Si la red, la cuota o el modelo fallan, las seis preguntas y el cierre funcionan igual. La respuesta del modelo se muestra como texto, nunca como HTML. No enviar datos reales de usuarios al modelo.
+
+El código del Worker está en `worker/`. Sólo acepta identificadores de las seis preguntas, JSON pequeño, origen del sitio y un modelo que termine en `:free`. Usa el limitador por IP de Cloudflare (4/minuto, aproximado por ubicación). El proveedor gratuito tiene además su propia cuota. El origen HTTP no autentica visitantes: alguien puede falsificarlo. Si se abusa del endpoint se puede agotar la cuota diaria, pero el laboratorio continúa con diálogo escrito. No presentar esta configuración como un límite mundial estricto.
+
+**Puesta en marcha por el dueño de la cuenta, sin compartir claves:**
+
+1. Crear una clave independiente de OpenRouter con límite de crédito bajo; revisar política del proveedor y elegir un modelo concreto `:free`. No usar el enrutador automático para conversaciones de visitantes si importa conocer el proveedor. No copiar la clave al repositorio ni a `services.js`.
+2. Desde `worker/`, desplegar con Wrangler (`npx wrangler deploy`) usando la propia sesión de Cloudflare. Configurar `OPENROUTER_MODEL` en `wrangler.toml` con ese ID. El nombre `OPENROUTER_API_KEY` debe agregarse como **Secret** del Worker en Cloudflare. Después de agregar el secret, verificar que el Worker conserve el limitador y que responde en `/reply` únicamente al origen configurado. Si se usa otra URL de GitHub Pages, actualizar `ALLOWED_ORIGIN`.
+3. En Cloudflare Web Analytics agregar el hostname `gardentauren.github.io` como sitio no proxied y copiar su token de 32 caracteres hexadecimales. Configurar `dialogueEndpoint` con `https://<tu-worker>.workers.dev/reply` y `analyticsToken` en `public/services.js`. Ambos valores son públicos; ninguna clave privada va ahí. El navegador carga el beacon de Cloudflare sólo cuando hay token válido.
+4. Probar una pregunta y observar una respuesta escrita incluso si el Worker devuelve 429/503. Revisar consumo en OpenRouter y métricas de Cloudflare antes de ampliar el uso.
+
+El contador de visitas está en el panel de Web Analytics; las visitas y visitantes son métricas diferentes. No hay un número público incrustado en la página. El código de un repositorio público y el JavaScript servido en el navegador pueden inspeccionarse y copiarse. Las claves, límites y validación de peticiones viven fuera de GitHub Pages.
+
 ## Abrir y publicar
 `index.html` es la entrada del sitio y `public/` contiene sus recursos. No necesita build ni instalación de paquetes para publicarse. Three.js 0.180.0 y su licencia MIT están incluidos en `public/vendor`. Google Fonts es el único recurso externo opcional y tiene fuentes del sistema de respaldo.
 
